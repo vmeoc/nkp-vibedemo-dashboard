@@ -38,7 +38,8 @@ vibedemo/            Python package (stdlib only, 3.9+)
   cli.py             entry point used by all scripts and by CI
 dashboard/           Pipeline Monitor (server.py + static/index.html)
 scripts/             vibe (the platform CLI) + status/validate/push/diag/raz/dashboard.sh
-setup/               00..04 one-time setup + smoke test
+setup/               00..05 one-time setup + smoke test
+DemoLaunch.sh        before a demo: checks everything, clean start, dashboard + Opencode
 docs/                step-by-step guide
 app-template/        initial content of vibe-demo-app (baseline "Demo on hold")
 .github/workflows/   build-deploy.yml (reusable golden path), tests.yml
@@ -134,6 +135,34 @@ SIMULATE_FAIL=deployment scripts/dashboard.sh   # rehearse a red step
 ```
 
 ## Running the demo
+
+One command:
+
+```bash
+./DemoLaunch.sh
+```
+
+It runs, in order:
+
+1. **Checks** - tools (python3, git, kubectl, curl, opencode), `.env`, GitHub
+   token (push access to the app repo), cluster used (printed), project
+   namespace, GitOps source `Ready`, app repo with its `baseline` tag, `vibe`
+   CLI pointing to this folder. Any failure stops here with the reason.
+2. **Clean start** - if the app repo has leftovers, is not on `baseline`, or the
+   cluster does not serve the on-hold page, it offers to run `vibe raz -y`.
+3. **Dashboard** - starts the Pipeline Monitor in the background (log in
+   `state/dashboard.log`) and opens it in the browser; reuses it if already running.
+4. **Opencode** - starts in the app repo. When you quit Opencode, the dashboard
+   it started is stopped.
+
+| Option | Effect |
+|---|---|
+| `--check` | only the checks (and the clean-start diagnosis), starts nothing - run it the day before |
+| `-y` | reset without asking when the start is not clean |
+| `--keep-dashboard` | leave the dashboard running after Opencode exits |
+| `--no-browser` | do not open the dashboard page |
+
+Manual equivalent:
 
 ```bash
 vibe raz -y                             # start clean: "Demo on hold"
