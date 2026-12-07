@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Setup step 5 - push the latest agent files of app-template/ (AGENTS.md,
+# Setup step 5 - push the latest agent files of app-template/ (README.md, AGENTS.md,
 # CONTRACT.md, opencode.json) into vibe-demo-app and move the `baseline` tag,
 # so that every RAZ restores the new instructions.
 #
@@ -9,7 +9,7 @@
 set -euo pipefail
 . "$(dirname "$0")/../scripts/_common.sh"
 
-FILES="AGENTS.md CONTRACT.md opencode.json"
+FILES="README.md AGENTS.md CONTRACT.md opencode.json"
 
 [ -d "$APP_REPO_DIR/.git" ] || die "$APP_REPO_DIR is not a git repo (run setup/02-bootstrap-app-repo.sh first)"
 [ -n "${GITHUB_TOKEN:-}" ] || die "GITHUB_TOKEN is empty in .env"
