@@ -48,7 +48,7 @@ git -C "$APP_REPO_DIR" rev-parse --verify --quiet "refs/tags/baseline" >/dev/nul
 git -C "$APP_REPO_DIR" reset --quiet --hard
 git -C "$APP_REPO_DIR" clean --quiet -fd
 git -C "$APP_REPO_DIR" checkout --quiet -B main baseline
-git_auth push --quiet --force origin main
+git_auth push --quiet --force origin main || die "GitHub refused the push: check GITHUB_TOKEN in .env (run setup/00-check-prereqs.sh)"
 ok "main = baseline ($(git -C "$APP_REPO_DIR" rev-parse --short HEAD)) pushed"
 
 BASELINE_APP="$(sed -n 's/^app:[[:space:]]*\([a-z0-9-]*\).*/\1/p' "$APP_REPO_DIR/contract.yaml" | head -n1)"

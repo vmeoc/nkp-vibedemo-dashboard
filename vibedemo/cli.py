@@ -88,9 +88,15 @@ def cmd_validate(args) -> int:
 # --------------------------------------------------------------------- push
 def _git(repo: Path, *args, extra=None, check=True) -> subprocess.CompletedProcess:
     cmd = ["git", "-C", str(repo)] + (extra or []) + list(args)
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+    proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
     if check and proc.returncode != 0:
-        sys.exit("git %s failed: %s" % (" ".join(args), (proc.stderr or proc.stdout).strip()))
+        err = (proc.stderr or proc.stdout).strip()
+        if "terminal prompts disabled" in err or "Authentication failed" in err or "403" in err:
+            err += ("\nGitHub refused GITHUB_TOKEN: check it is set in the platform .env, "
+                    "not expired, and has Contents: Read and write on the app repo "
+                    "(run setup/00-check-prereqs.sh).")
+        sys.exit("git %s failed: %s" % (" ".join(args), err))
     return proc
 
 
@@ -264,6 +270,37 @@ def cmd_template(args) -> int:
     return 0
 
 
+# -------------------------------------------------------------- check-token
+def cmd_check_token(args) -> int:
+    cfg = _cfg()
+    if not cfg.github_token:
+        print("GITHUB_TOKEN is empty")
+        return 1
+    gh = GitHub(cfg.github_token, cfg.github_owner, cfg.app_repo)
+    try:
+        status, body = gh._request("GET", "/repos/%s/%s" % (cfg.github_owner, cfg.app_repo))
+    except SourceError as exc:
+        print(str(exc))
+        return 1
+    if status == 401:
+        print("token refused by GitHub (Bad credentials): wrong or expired GITHUB_TOKEN")
+        return 1
+    if status == 404:
+        print("token has no access to %s (select this repo in the token's Repository access)"
+              % cfg.repo_full_name)
+        return 1
+    if status != 200:
+        print("GitHub API error %s: %s" % (status, (body or {}).get("message")))
+        return 1
+    perms = body.get("permissions") or {}
+    if not perms.get("push"):
+        print("token can read %s but cannot push: give it Contents: Read and write" % cfg.repo_full_name)
+        return 1
+    print("token OK: push access to %s (%s)" % (cfg.repo_full_name,
+                                                "private" if body.get("private") else "public"))
+    return 0
+
+
 # ----------------------------------------------------------------- dispatch
 def cmd_dispatch(args) -> int:
     cfg = _cfg()
@@ -350,6 +387,9 @@ def main(argv=None) -> int:
     p.add_argument("--dst", required=True)
     p.add_argument("--set", action="append")
     p.set_defaults(func=cmd_template)
+
+    p = sub.add_parser("check-token")
+    p.set_defaults(func=cmd_check_token)
 
     p = sub.add_parser("dispatch")
     p.add_argument("workflow")

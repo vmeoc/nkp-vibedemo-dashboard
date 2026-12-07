@@ -25,6 +25,8 @@ load_env() {
 [ -f "$ROOT/.env" ] && load_env "$ROOT/.env"
 
 export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+# Never let git stop and ask for a username/password: fail with an error instead.
+export GIT_TERMINAL_PROMPT=0
 PY="${PYTHON:-python3}"
 
 MODE="${MODE:-simulated}"

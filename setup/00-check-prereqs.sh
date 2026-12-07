@@ -19,6 +19,9 @@ need opencode "the AI coding agent"
 for var in GITHUB_TOKEN GITHUB_OWNER; do
   [ -n "${!var:-}" ] && ok "$var set" || { warn "$var empty in .env"; fail=1; }
 done
+if [ -n "${GITHUB_TOKEN:-}" ] && [ -n "${GITHUB_OWNER:-}" ]; then
+  if msg="$("$PY" -m vibedemo.cli check-token 2>&1)"; then ok "$msg"; else warn "GitHub: $msg"; fail=1; fi
+fi
 echo "MODE=$MODE  NAMESPACE=$NAMESPACE  APP_REPO_DIR=$APP_REPO_DIR"
 command -v kubectl >/dev/null 2>&1 && echo "$(kube_target)"
 
