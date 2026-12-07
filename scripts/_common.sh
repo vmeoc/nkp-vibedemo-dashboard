@@ -4,12 +4,25 @@
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export ROOT
 
-if [ -f "$ROOT/.env" ]; then
-  set -a
-  # shellcheck disable=SC1091
-  . "$ROOT/.env"
-  set +a
-fi
+# Load .env line by line (not sourced): tolerant to spaces around '=' and to
+# quotes; a value is never executed. Same rules as vibedemo/config.py.
+load_env() {
+  local line key val
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line%$'\r'}"
+    case "$line" in ''|'#'*|[[:space:]]'#'*) continue ;; esac
+    line="${line#export }"
+    case "$line" in *=*) ;; *) continue ;; esac
+    key="${line%%=*}"; val="${line#*=}"
+    key="$(printf '%s' "$key" | tr -d '[:space:]')"
+    val="$(printf '%s' "$val" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+    case "$val" in \"*\") val="${val#\"}"; val="${val%\"}" ;; \'*\') val="${val#\'}"; val="${val%\'}" ;; esac
+    case "$val" in "~"|"~/"*) val="$HOME${val#\~}" ;; esac
+    case "$key" in ''|*[!A-Za-z0-9_]*|[0-9]*) echo "warning: .env: ignored line: $line" >&2; continue ;; esac
+    export "$key=$val"
+  done < "$1"
+}
+[ -f "$ROOT/.env" ] && load_env "$ROOT/.env"
 
 export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
 PY="${PYTHON:-python3}"

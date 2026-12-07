@@ -25,6 +25,8 @@ def load_env_file(path: Path) -> dict:
             continue
         key, value = line.split("=", 1)
         key = key.strip()
+        if not key.replace("_", "").isalnum():
+            continue
         value = value.strip()
         if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
             value = value[1:-1]
