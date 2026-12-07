@@ -38,5 +38,38 @@ class WorkingDirTest(unittest.TestCase):
             self.assertEqual(check_working_dir(self.cfg(app), Path(tmp)), "")
 
 
+class CliGuardTest(unittest.TestCase):
+    def run_cli(self, argv, cwd, env):
+        import os
+        from vibedemo import cli
+        old_cwd, old_env = os.getcwd(), dict(os.environ)
+        try:
+            os.chdir(cwd)
+            os.environ.update(env)
+            return cli.main(argv)
+        finally:
+            os.chdir(old_cwd)
+            os.environ.clear()
+            os.environ.update(old_env)
+
+    def test_ci_validate_explicit_file_not_blocked(self):
+        # Reproduces the GitHub runner: cwd is the app repo, APP_REPO_DIR default points elsewhere
+        with tempfile.TemporaryDirectory() as tmp:
+            app = make_app(Path(tmp, "vibe-demo-app"))
+            (app / "contract.yaml").write_text(
+                "app: x\nowner: t\nenv: dev\narchi: stateless\nport: 8080\nsize: S\nprotection: none\n")
+            env = {"MODE": "simulated", "APP_REPO_DIR": str(Path(tmp, "elsewhere"))}
+            self.assertEqual(self.run_cli(["validate", "contract.yaml"], app, env), 0)
+            env["GITHUB_ACTIONS"] = "true"
+            self.assertNotEqual(self.run_cli(["validate"], app, env), 6)  # guard skipped in CI
+
+    def test_wrong_folder_still_blocked_locally(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = make_app(Path(tmp, "vibe-demo-app"))
+            env = {"MODE": "simulated", "APP_REPO_DIR": str(Path(tmp, "elsewhere"))}
+            make_app(Path(tmp, "elsewhere"))
+            self.assertEqual(self.run_cli(["status", "show"], app, env), 6)
+
+
 if __name__ == "__main__":
     unittest.main()

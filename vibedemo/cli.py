@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -357,7 +358,9 @@ def main(argv=None) -> int:
     p.set_defaults(func=cmd_dispatch)
 
     args = parser.parse_args(argv)
-    if args.command in APP_COMMANDS:
+    explicit_file = args.command == "validate" and getattr(args, "contract", None)
+    in_ci = os.environ.get("GITHUB_ACTIONS") == "true"
+    if args.command in APP_COMMANDS and not explicit_file and not in_ci:
         problem = check_working_dir(_cfg(), Path.cwd())
         if problem:
             print(problem)
