@@ -106,6 +106,7 @@ run `setup/05-refresh-baseline.sh`: it updates vibe-demo-app and moves the
 
 ```
 vibe status coding|show|idle     tell the dashboard the AI is coding
+vibe profile [name]              list the platform profiles / copy one into app/
 vibe images "<subject>" [--count N]  free photos from Wikimedia Commons into app/images/
 vibe validate [file]             check the contract against the platform rules
 vibe push "<message>"            validate, commit, push, record the SHA
@@ -149,6 +150,14 @@ To reset between two demos, just tell the agent "reset the demo": it runs
 `vibe raz -y` (allowed in opencode.json, and only on explicit request per
 AGENTS.md). You only interact with Opencode; keep `vibe dashboard` running on
 the second screen.
+
+Profiles: `profiles/<name>/` in this repo are optional starting points owned by
+the platform team. `static-web` (one-page site) brings a UI kit
+(`assets/vibe.css`, `assets/vibe.js`: photo hero, glass cards, animated numbers,
+countdown, gallery, scroll reveals) and a page skeleton with placeholders, so a
+premium-looking page takes minutes. The agent picks a profile when one fits and
+builds freely otherwise; new profiles (e.g. a backend) are added the same way:
+a `profile.md` (first line = summary) and a `files/` tree copied into `app/`.
 
 Photos: the agent runs `vibe images "<subject>"` once; files land in
 `app/images/` and are baked into the container image (the deployed page does

@@ -10,6 +10,7 @@
     "bash": {
       "*": "deny",
       "vibe status *": "allow",
+      "vibe profile*": "allow",
       "vibe images *": "allow",
       "vibe validate*": "allow",
       "vibe push *": "ask",

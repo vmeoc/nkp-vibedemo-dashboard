@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PAGE TITLE}}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/vibe.css">
+<style>
+  /* Pick two accent colours that fit the subject (examples: #ff7a18/#af002d warm, #00c6ff/#0072ff ocean,
+     #f7971e/#ffd200 sun, #11998e/#38ef7d nature, #7b5cff/#22d3ee tech). */
+  :root { --accent-1: #7b5cff; --accent-2: #22d3ee; }
+</style>
+</head>
+<body>
+
+<!-- NAV: brand + 3-4 anchors to the sections you keep -->
+<nav class="nav">
+  <a class="brand" href="#top">{{BRAND}}</a>
+  <div class="links">
+    <a href="#features">{{LINK 1}}</a>
+    <a href="#story">{{LINK 2}}</a>
+    <a href="#gallery">{{LINK 3}}</a>
+  </div>
+  <a class="btn btn-primary" href="#contact" style="padding:10px 20px;font-size:14px">{{NAV CTA}}</a>
+</nav>
+
+<!-- HERO: the first photo full screen. Keep the countdown only if there is a date. -->
+<header class="hero" id="top">
+  <img class="hero-bg" src="images/{{IMAGE 1}}" alt="{{ALT 1}}">
+  <div class="container hero-content">
+    <span class="badge reveal"><span class="dot"></span>{{BADGE: date, place or tagline}}</span>
+    <h1 class="reveal d1">{{TITLE START}} <span class="gradient-text">{{TITLE HIGHLIGHT}}</span></h1>
+    <p class="lead reveal d2">{{ONE OR TWO SENTENCES THAT SELL THE IDEA}}</p>
+    <div class="countdown reveal d3" data-countdown="{{YYYY-MM-DDTHH:MM:SS}}"></div>
+    <div class="actions reveal d3">
+      <a class="btn btn-primary" href="#contact">{{PRIMARY ACTION}} →</a>
+      <a class="btn btn-ghost" href="#features">{{SECONDARY ACTION}}</a>
+    </div>
+  </div>
+  <div class="scroll-hint">Scroll</div>
+</header>
+
+<!-- FEATURES: 3 (or 4 with grid-4) cards, an emoji as icon -->
+<section class="section" id="features">
+  <div class="glow" style="top:-120px;left:-160px"></div>
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">{{EYEBROW 1}}</span>
+      <h2>{{SECTION TITLE}}</h2>
+      <p class="lead" style="margin:0 auto">{{SECTION INTRO}}</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="card reveal"><div class="icon">{{EMOJI}}</div><h3>{{FEATURE 1}}</h3><p>{{FEATURE 1 TEXT}}</p></div>
+      <div class="card reveal d1"><div class="icon">{{EMOJI}}</div><h3>{{FEATURE 2}}</h3><p>{{FEATURE 2 TEXT}}</p></div>
+      <div class="card reveal d2"><div class="icon">{{EMOJI}}</div><h3>{{FEATURE 3}}</h3><p>{{FEATURE 3 TEXT}}</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS: 3-4 animated numbers (data-count = final value) -->
+<section class="section alt">
+  <div class="container">
+    <div class="stats">
+      <div class="stat reveal"><div class="num gradient-text" data-count="{{NUMBER}}" data-suffix="{{+ or %}}">0</div><div class="label">{{LABEL}}</div></div>
+      <div class="stat reveal d1"><div class="num gradient-text" data-count="{{NUMBER}}">0</div><div class="label">{{LABEL}}</div></div>
+      <div class="stat reveal d2"><div class="num gradient-text" data-count="{{NUMBER}}">0</div><div class="label">{{LABEL}}</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- STORY: photo + text + checklist (add class "reverse" to swap sides) -->
+<section class="section" id="story">
+  <div class="glow two" style="bottom:-160px;right:-160px"></div>
+  <div class="container split">
+    <img class="reveal" src="images/{{IMAGE 2}}" alt="{{ALT 2}}">
+    <div class="reveal d1">
+      <span class="eyebrow">{{EYEBROW 2}}</span>
+      <h2>{{STORY TITLE}}</h2>
+      <p class="lead">{{STORY TEXT}}</p>
+      <ul class="checklist">
+        <li>{{POINT 1}}</li>
+        <li>{{POINT 2}}</li>
+        <li>{{POINT 3}}</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY: exactly 3 photos (the first one is big) -->
+<section class="section alt" id="gallery">
+  <div class="container">
+    <div class="section-head reveal"><span class="eyebrow">{{EYEBROW 3}}</span><h2>{{GALLERY TITLE}}</h2></div>
+    <div class="gallery reveal">
+      <img src="images/{{IMAGE 1}}" alt="{{ALT 1}}">
+      <img src="images/{{IMAGE 2}}" alt="{{ALT 2}}">
+      <img src="images/{{IMAGE 3}}" alt="{{ALT 3}}">
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<section class="section">
+  <div class="container">
+    <blockquote class="quote reveal">“{{SHORT INSPIRING QUOTE}}”<cite>— {{WHO}}</cite></blockquote>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section" id="contact" style="padding-top:0">
+  <div class="container">
+    <div class="cta reveal">
+      <h2>{{CALL TO ACTION TITLE}}</h2>
+      <p>{{CALL TO ACTION TEXT}}</p>
+      <a class="btn" href="#top">{{BUTTON}} →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="row"><span>© {{YEAR}} {{BRAND}}</span><span>Deployed on Nutanix Kubernetes Platform</span></div>
+    <p class="credits">{{CREDITS LINE PRINTED BY vibe images}}</p>
+  </div>
+</footer>
+
+<script src="assets/vibe.js"></script>
+</body>
+</html>

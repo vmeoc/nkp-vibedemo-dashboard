@@ -233,6 +233,57 @@ def cmd_images(args) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ profile
+PROFILES_DIR = Path(__file__).resolve().parent.parent / "profiles"
+
+
+def _profiles() -> dict:
+    found = {}
+    if PROFILES_DIR.is_dir():
+        for folder in sorted(PROFILES_DIR.iterdir()):
+            doc = folder / "profile.md"
+            if doc.is_file():
+                found[folder.name] = doc.read_text(encoding="utf-8").splitlines()[0].strip()
+    return found
+
+
+def cmd_profile(args) -> int:
+    profiles = _profiles()
+    if args.name in (None, "list"):
+        print("Platform profiles (optional starting points - you may also build without one):")
+        for name, summary in profiles.items():
+            print("  %-14s %s" % (name, summary))
+        print("Use: vibe profile <name>")
+        return 0
+    if args.name not in profiles:
+        print("unknown profile %r - available: %s" % (args.name, ", ".join(profiles) or "none"))
+        return 2
+    cfg = _cfg()
+    src = PROFILES_DIR / args.name / "files"
+    dst = cfg.app_repo_dir / "app"
+    dst.mkdir(parents=True, exist_ok=True)
+    copied, kept = [], []
+    for path in sorted(p for p in src.rglob("*") if p.is_file()):
+        rel = path.relative_to(src)
+        target = dst / rel
+        is_page = rel.name == "index.html" and rel.parent == Path(".")
+        if is_page and target.is_file() and not args.force:
+            current = target.read_text(encoding="utf-8", errors="replace")
+            if "Demo on hold" not in current:   # the AI already wrote a page: keep it
+                kept.append(str(rel))
+                continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(str(path), str(target))
+        copied.append(str(rel))
+    print("Profile %s copied into app/: %s" % (args.name, ", ".join(copied)))
+    if kept:
+        print("Kept your existing %s (use --force to replace it with the skeleton)." % ", ".join(kept))
+    print()
+    doc = (PROFILES_DIR / args.name / "profile.md").read_text(encoding="utf-8").splitlines()[1:]
+    print("\n".join(doc).strip())
+    return 0
+
+
 # ------------------------------------------------------------------- render
 def cmd_render(args) -> int:
     normalized, errors = _validate_file(Path(args.contract))
@@ -318,7 +369,7 @@ def cmd_dispatch(args) -> int:
     return 1
 
 
-APP_COMMANDS = ("status", "images", "validate", "push")
+APP_COMMANDS = ("status", "images", "validate", "push", "profile")
 
 
 def find_app_dir(start: Path):
@@ -373,6 +424,11 @@ def main(argv=None) -> int:
     p.add_argument("query")
     p.add_argument("--count", type=int, default=3)
     p.set_defaults(func=cmd_images)
+
+    p = sub.add_parser("profile")
+    p.add_argument("name", nargs="?")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_profile)
 
     p = sub.add_parser("render")
     p.add_argument("--contract", required=True)
