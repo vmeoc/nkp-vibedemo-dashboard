@@ -42,6 +42,16 @@ kc() {
   kubectl ${args[@]+"${args[@]}"} "$@"   # bash 3.2-safe (macOS) empty-array expansion
 }
 
+kube_target() {
+  # One line saying which cluster kc() talks to, e.g. for setup/03 and raz.
+  local src="${KUBECONFIG:-~/.kube/config (default)}"
+  local ctx
+  ctx="$(kc config current-context 2>/dev/null || echo '?')"
+  local server
+  server="$(kc config view --minify -o jsonpath='{.clusters[0].cluster.server}' 2>/dev/null || echo '?')"
+  printf 'kubeconfig: %s | context: %s | API: %s\n' "$src" "${KUBE_CONTEXT:-$ctx}" "$server"
+}
+
 log()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 ok()   { printf '\033[1;32m OK\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m !!\033[0m %s\n' "$*" >&2; }

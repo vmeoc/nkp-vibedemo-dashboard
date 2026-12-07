@@ -5,12 +5,16 @@
 set -euo pipefail
 . "$(dirname "$0")/../scripts/_common.sh"
 
+log "Cluster used (KUBECONFIG / KUBE_CONTEXT from .env, else your current context)"
+kube_target
 log "Flux objects in namespace $NAMESPACE"
 kc -n "$NAMESPACE" get gitrepositories.source.toolkit.fluxcd.io,kustomizations.kustomize.toolkit.fluxcd.io \
   || die "cannot list Flux objects (KUBECONFIG must point to the workload cluster)"
 
 if ! kc -n "$NAMESPACE" get "kustomizations.kustomize.toolkit.fluxcd.io/$GITOPS_SOURCE" >/dev/null 2>&1; then
-  warn "No Kustomization named '$GITOPS_SOURCE'. Set GITOPS_SOURCE in .env to the NAME shown above."
+  warn "No Kustomization named '$GITOPS_SOURCE' on this cluster."
+  warn "Either GITOPS_SOURCE is wrong (use a NAME shown above), or this is not the cluster"
+  warn "running the demo: check KUBECONFIG / KUBE_CONTEXT in .env (comment them to use your current context)."
   exit 1
 fi
 ok "Kustomization $GITOPS_SOURCE found"

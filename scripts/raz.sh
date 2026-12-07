@@ -55,7 +55,7 @@ BASELINE_APP="$(sed -n 's/^app:[[:space:]]*\([a-z0-9-]*\).*/\1/p' "$APP_REPO_DIR
 [ -n "$BASELINE_APP" ] || die "cannot read 'app:' from the baseline contract.yaml"
 
 # 2. Flux --------------------------------------------------------------------
-log "Asking Flux to reconcile now"
+log "Asking Flux to reconcile now ($(kube_target))"
 NOW="$(date +%s)"
 kc -n "$NAMESPACE" annotate --overwrite "gitrepository.source.toolkit.fluxcd.io/$GITOPS_SOURCE" \
   "reconcile.fluxcd.io/requestedAt=$NOW" >/dev/null \

@@ -20,6 +20,7 @@ for var in GITHUB_TOKEN GITHUB_OWNER; do
   [ -n "${!var:-}" ] && ok "$var set" || { warn "$var empty in .env"; fail=1; }
 done
 echo "MODE=$MODE  NAMESPACE=$NAMESPACE  APP_REPO_DIR=$APP_REPO_DIR"
+command -v kubectl >/dev/null 2>&1 && echo "$(kube_target)"
 
 if [ "$MODE" = "live" ]; then
   kc get namespace "$NAMESPACE" >/dev/null 2>&1 && ok "namespace $NAMESPACE reachable" \
