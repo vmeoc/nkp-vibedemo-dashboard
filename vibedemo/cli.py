@@ -280,6 +280,31 @@ def cmd_dispatch(args) -> int:
     return 1
 
 
+APP_COMMANDS = ("status", "images", "validate", "push")
+
+
+def find_app_dir(start: Path):
+    """The app repo containing `start`: the nearest folder with contract.yaml and .git."""
+    for folder in [start] + list(start.parents):
+        if (folder / "contract.yaml").is_file() and (folder / ".git").exists():
+            return folder
+    return None
+
+
+def check_working_dir(cfg: Config, cwd: Path) -> str:
+    """Refuse to work on APP_REPO_DIR when called from ANOTHER app repo: the agent
+    would write files in one folder while vibe pushes another one."""
+    here = find_app_dir(cwd.resolve())
+    if here is None:
+        return ""
+    target = cfg.app_repo_dir.resolve()
+    if here.resolve() == target:
+        return ""
+    return ("WRONG FOLDER: you are in %s but the platform is configured for %s "
+            "(APP_REPO_DIR in the platform .env). Files written here would not be pushed. "
+            "Run the agent in %s, or set APP_REPO_DIR to this folder." % (here, target, target))
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="vibedemo")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -332,6 +357,11 @@ def main(argv=None) -> int:
     p.set_defaults(func=cmd_dispatch)
 
     args = parser.parse_args(argv)
+    if args.command in APP_COMMANDS:
+        problem = check_working_dir(_cfg(), Path.cwd())
+        if problem:
+            print(problem)
+            return 6
     try:
         return args.func(args)
     except KeyboardInterrupt:

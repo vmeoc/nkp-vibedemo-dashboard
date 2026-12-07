@@ -21,6 +21,9 @@ The platform team provides the `vibe` command line tool:
 
 Never run `git`, `kubectl`, `docker`, `curl` or any other command yourself.
 
+If a `vibe` command prints `WRONG FOLDER`, stop immediately and show the
+message to the user: you are not working in the folder the platform deploys.
+
 ## Files you may change
 
 * `app/` - the web page: `index.html`, any `.css`/`.js`, and the photos in
