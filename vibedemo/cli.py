@@ -80,8 +80,10 @@ def _print_questions(path: Path) -> None:
     if not contract_mod.missing_user_fields(data):
         return
     print()
-    print("ASK THE USER - all these questions in ONE message, in the user's language,")
-    print("then wait for the answers. Never choose these values yourself:")
+    print("ASK THE USER - ONE question per message, in this order, in the user's language.")
+    print("Ask question 1, wait for the answer, write it in contract.yaml, then ask the next one.")
+    print("Never ask two questions at once, never choose these values yourself.")
+    print("If the answer to env is prod: skip 'expires' (forbidden in prod), cost_center is mandatory.")
     for number, (field, question) in enumerate(contract_mod.USER_QUESTIONS, start=1):
         current = data.get(field)
         suffix = "" if current is None else "  [currently: %s]" % current

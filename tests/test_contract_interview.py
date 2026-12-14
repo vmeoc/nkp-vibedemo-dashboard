@@ -29,7 +29,7 @@ class InterviewTest(unittest.TestCase):
             code = cli.cmd_validate(SimpleNamespace(contract=str(ROOT / "app-template" / "contract.yaml")))
         text = out.getvalue()
         self.assertEqual(code, 3)
-        self.assertIn("ASK THE USER", text)
+        self.assertIn("ONE question per message", text)
         for field, _ in contract.USER_QUESTIONS:
             self.assertIn("-> ", text)
             self.assertIn(field, text)
