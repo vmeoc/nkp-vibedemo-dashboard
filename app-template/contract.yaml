@@ -1,14 +1,19 @@
 # Platform contract - what this application asks from the NKP platform.
-# Filled by the AI with the user, checked by scripts/validate.sh and by CI.
-# Flat format: one "key: value" per line. Rules: see CONTRACT.md
+# The empty fields are the USER's decisions: the AI must ask them, every time
+# (run `vibe validate` to get the questions). Rules: see CONTRACT.md
+# Flat format: one "key: value" per line.
+
+# Set by the platform for the static web template - keep as is
 app: vibe-app
-owner: platform-team
-cost_center:
-env: dev
 archi: stateless
 port: 8080
-replicas:
-size: S
-protection: none
-tracing: false
+
+# Asked to the user
+owner:
+env:
+size:
+protection:
+tracing:
 expires:
+cost_center:
+replicas:

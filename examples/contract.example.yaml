@@ -1,0 +1,15 @@
+# A filled contract, used by the platform only:
+#  - to render the baseline "Demo on hold" deploy/ (setup/02)
+#  - for rehearsals in MODE=simulated before the app repo exists
+# The app repo's contract.yaml starts EMPTY on purpose: the AI must ask the user.
+app: vibe-app
+owner: platform-team
+cost_center:
+env: dev
+archi: stateless
+port: 8080
+replicas:
+size: S
+protection: none
+tracing: false
+expires:

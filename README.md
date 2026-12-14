@@ -175,6 +175,12 @@ a countdown, and deploy it."* The agent marks itself as coding, writes `app/`,
 asks you the contract questions in plain words, shows the summary, waits for your
 "yes", pushes and follows the deployment until it gives you the URL.
 
+The contract interview happens at every demo: the app repo's `contract.yaml`
+starts with the user fields empty (owner, env, size, protection, tracing,
+expires, cost_center). `vibe validate` refuses it and prints the questions to
+ask, and `vibe push` cannot push until they are answered. The baseline
+"Demo on hold" deployment is rendered from `examples/contract.example.yaml`.
+
 To reset between two demos, just tell the agent "reset the demo": it runs
 `vibe raz -y` (allowed in opencode.json, and only on explicit request per
 AGENTS.md). You only interact with Opencode; keep `vibe dashboard` running on

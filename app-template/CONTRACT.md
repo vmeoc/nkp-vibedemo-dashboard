@@ -18,7 +18,7 @@ Format: flat, one `key: value` per line, `#` for comments.
 | `replicas` | integer | no | Number of replicas (1-10). Default: 1 in dev/test, 2 in preprod/prod. |
 | `size` | enum | yes | `S` Small: requests 0.1 CPU / 128Mi, limits 0.5 CPU / 256Mi. `M` Medium: 0.25 CPU / 256Mi, limits 1 CPU / 512Mi. `L` Large: 0.5 CPU / 512Mi, limits 2 CPU / 1Gi. |
 | `protection` | enum | yes | Backup and DR. `none` - Git is enough for a stateless app (RPO = last commit). `daily` - 02:00, 7 days retention (RPO 24h). `hourly` - every hour, 48h retention (RPO 1h). *(Recorded as a label; the backup itself is simulated in this demo.)* |
-| `tracing` | boolean | no | `true` = distributed tracing (OpenTelemetry auto-instrumentation injected by the platform, no code change). Default `false`. *(Recorded as a label in this demo.)* |
+| `tracing` | boolean | yes | `true` = distributed tracing (OpenTelemetry auto-instrumentation injected by the platform, no code change). *(Recorded as a label in this demo.)* |
 | `expires` | date | no | Expiry date `YYYY-MM-DD`, set as a label; a platform job deletes the app after that date. **Forbidden in prod.** |
 
 ## How to explain the choices to a non-expert user

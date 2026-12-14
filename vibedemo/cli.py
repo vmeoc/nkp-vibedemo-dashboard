@@ -68,16 +68,37 @@ def _validate_file(path: Path) -> tuple:
     return contract_mod.load(path)
 
 
+EXAMPLE_CONTRACT = Path(__file__).resolve().parent.parent / "examples" / "contract.example.yaml"
+
+
+def _print_questions(path: Path) -> None:
+    """When user-decided fields are empty, print the questions the AI must ask."""
+    try:
+        data = contract_mod.parse(path.read_text(encoding="utf-8"))
+    except (OSError, contract_mod.ContractSyntaxError):
+        return
+    if not contract_mod.missing_user_fields(data):
+        return
+    print()
+    print("ASK THE USER - all these questions in ONE message, in the user's language,")
+    print("then wait for the answers. Never choose these values yourself:")
+    for number, (field, question) in enumerate(contract_mod.USER_QUESTIONS, start=1):
+        current = data.get(field)
+        suffix = "" if current is None else "  [currently: %s]" % current
+        print("  %d. %s -> %s%s" % (number, field, question, suffix))
+
+
 def cmd_validate(args) -> int:
     cfg = _cfg()
     path = Path(args.contract) if args.contract else cfg.app_repo_dir / "contract.yaml"
     if not args.contract and cfg.mode == "simulated" and not path.is_file():
-        path = Path(__file__).resolve().parent.parent / "app-template" / "contract.yaml"
+        path = EXAMPLE_CONTRACT
     normalized, errors = _validate_file(path)
     if errors:
         print("CONTRACT REFUSED (%s):" % path)
         for err in errors:
             print("  - " + err)
+        _print_questions(path)
         return 3
     print("CONTRACT OK (%s)" % path)
     for line in contract_mod.describe(normalized):
@@ -106,13 +127,14 @@ def cmd_push(args) -> int:
     contract_path = repo / "contract.yaml"
     if cfg.mode == "simulated" and not contract_path.is_file():
         # Rehearsal before setup/02: use the template's contract.
-        contract_path = Path(__file__).resolve().parent.parent / "app-template" / "contract.yaml"
-        print("(simulated) %s not created yet - using app-template/contract.yaml" % repo)
+        contract_path = EXAMPLE_CONTRACT
+        print("(simulated) %s not created yet - using examples/contract.example.yaml" % repo)
     normalized, errors = _validate_file(contract_path)
     if errors:
         print("PUSH CANCELLED - the contract is refused:")
         for err in errors:
             print("  - " + err)
+        _print_questions(contract_path)
         print("Fix contract.yaml (ask the user if needed), then run push again.")
         return 3
 

@@ -45,7 +45,28 @@ FIELDS = (
     "app", "owner", "cost_center", "env", "archi", "port",
     "replicas", "size", "protection", "tracing", "expires",
 )
-REQUIRED = ("app", "owner", "env", "archi", "port", "size", "protection")
+REQUIRED = ("app", "owner", "env", "archi", "port", "size", "protection", "tracing")
+
+# The fields that are the user's decisions, with the question the AI asks
+# (in plain words; the AI translates them into the user's language).
+USER_QUESTIONS = (
+    ("owner", "Who is responsible for this app? (a name or a team, no spaces, e.g. marketing-team)"),
+    ("env", "Is it a test or something real people will use? "
+            "(dev = demo/test, test = acceptance, preprod = rehearsal, prod = real users)"),
+    ("size", "How many visitors at the same time? (S = a few, M = dozens, L = hundreds)"),
+    ("protection", "If the app is lost, is the code in Git enough? "
+                   "(none = yes; daily or hourly = take backups)"),
+    ("tracing", "Do you want to see how each request flows through the app? (true / false)"),
+    ("expires", "Should the app disappear automatically on a given date? "
+                "(a date YYYY-MM-DD, or no - not allowed in prod)"),
+    ("cost_center", "Which cost center pays for it? (mandatory in prod, optional otherwise)"),
+)
+
+
+def missing_user_fields(data: dict) -> list:
+    """User-decided REQUIRED fields that are still empty."""
+    asked = [k for k, _ in USER_QUESTIONS]
+    return [k for k in asked if k in REQUIRED and data.get(k) is None]
 
 DNS_LABEL = re.compile(r"^[a-z0-9]([-a-z0-9]*[a-z0-9])?$")
 LABEL_VALUE = re.compile(r"^[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$")
@@ -182,9 +203,7 @@ def validate(data: dict, today: datetime.date | None = None):
     out["protection"] = protection
 
     tracing = data.get("tracing")
-    if tracing is None:
-        tracing = False
-    if not isinstance(tracing, bool):
+    if tracing is not None and not isinstance(tracing, bool):
         errors.append("tracing %r: must be true or false" % (tracing,))
     out["tracing"] = tracing
 

@@ -57,7 +57,7 @@ class CliGuardTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             app = make_app(Path(tmp, "vibe-demo-app"))
             (app / "contract.yaml").write_text(
-                "app: x\nowner: t\nenv: dev\narchi: stateless\nport: 8080\nsize: S\nprotection: none\n")
+                "app: x\nowner: t\nenv: dev\narchi: stateless\nport: 8080\nsize: S\nprotection: none\ntracing: false\n")
             env = {"MODE": "simulated", "APP_REPO_DIR": str(Path(tmp, "elsewhere"))}
             self.assertEqual(self.run_cli(["validate", "contract.yaml"], app, env), 0)
             env["GITHUB_ACTIONS"] = "true"

@@ -29,7 +29,9 @@ log "Creating $APP_REPO_DIR from app-template/"
   --set "PLATFORM_REPO=$PLATFORM_REPO" --set "NAMESPACE=$NAMESPACE"
 
 log "Rendering the baseline deploy/ (image $IMAGE:onhold)"
-"$PY" -m vibedemo.cli render --contract "$APP_REPO_DIR/contract.yaml" \
+# The app's contract.yaml starts empty (the AI asks the user): render the
+# on-hold baseline from the platform's example contract.
+"$PY" -m vibedemo.cli render --contract "$ROOT/examples/contract.example.yaml" \
   --image "$IMAGE:onhold" --sha onhold --namespace "$NAMESPACE" --out "$APP_REPO_DIR/deploy"
 
 log "Creating the git repository"
